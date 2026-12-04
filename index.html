@@ -129,6 +129,21 @@ body.paged .wrap{padding-bottom:0}
 button.add.danger{background:var(--danger)}
 button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);background:transparent;border:1.25px solid var(--border);border-radius:10px;cursor:pointer}
 .empty{text-align:center;color:var(--muted);padding:30px 0}
+.datebox input[type=date]{pointer-events:none}
+.datebox[role=button]{cursor:pointer}
+#calm{z-index:12}
+#calm .box{max-width:360px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+.calh b{font-size:15.5px;font-weight:600}
+.calh button{width:36px;height:36px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:10px;background:var(--bg);color:var(--text);cursor:pointer}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calg span{text-align:center;font-size:13px;color:var(--muted);white-space:nowrap}
+.calg button{aspect-ratio:1;min-width:0;padding:0;font:inherit;font-size:14.5px;font-weight:500;color:var(--text);background:var(--bg);border:1.5px solid transparent;border-radius:10px;cursor:pointer}
+.calg button.in{background:color-mix(in srgb,var(--accent) 18%,var(--bg))}
+.calg button:disabled{opacity:.3;cursor:default}
+.calg button.td{border-color:var(--accent)}
+.calg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+#calS{text-align:center;font-size:14.5px;min-height:22px;margin:12px 0}
 </style>
 </head>
 <body>
@@ -167,6 +182,15 @@ button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);backgro
     <h2>تعديل اسم الفئة</h2>
     <input id="cName" maxlength="30" autocomplete="off">
     <div class="btns"><button class="cancel" id="cCancel">إلغاء</button><button class="add" id="cSave">حفظ</button></div>
+  </div>
+</div>
+<div class="modal" id="calm" hidden>
+  <div class="box" role="dialog" aria-modal="true">
+    <h2 id="calTitle"></h2>
+    <div class="calh"><button type="button" id="calP" aria-label="الشهر السابق"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><b id="calT"></b><button type="button" id="calN" aria-label="الشهر التالي"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <div class="calg" id="calG"></div>
+    <div id="calS"></div>
+    <div class="btns"><button type="button" class="cancel" id="calX">إلغاء</button><button type="button" class="add" id="calOk">تأكيد</button></div>
   </div>
 </div>
 <div class="modal" id="dmodal" hidden>
@@ -673,10 +697,52 @@ function paintShow(){eShowBtn.textContent=eShowVal==='end'?'النهاية':'ا�
 eShowBtn.addEventListener('click',e=>{e.preventDefault();eShowVal=eShowVal==='end'?'start':'end';paintShow()});
 function syncWarn(){const on=ec2.mode==='set';eWarnRow.hidden=!on;eShowRow.hidden=!on;paintShow()}
 eEnd.addEventListener('change',()=>{syncWarn();showETimes();fitModals()});
-eEnd.addEventListener('click',()=>{try{eEnd.showPicker()}catch(e){}});
 function showEDate(){eDateText.textContent=eDate.value?eDate.value.replace(/-/g,'/'):'اختر التاريخ'}
 eDate.addEventListener('change',showEDate);
-eDate.addEventListener('click',()=>{try{eDate.showPicker()}catch(e){}});
+const calm=document.getElementById('calm'),calG=document.getElementById('calG'),calT=document.getElementById('calT'),calS=document.getElementById('calS'),calTitle=document.getElementById('calTitle');
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+let cY=0,cM=0,cSel='',cEnd=false;
+const cKey=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+const calName=k=>{const a=k.split('-');return +a[2]+' '+MON[a[1]-1]+(+a[0]===new Date().getFullYear()?'':' '+a[0])};
+const cOther=()=>cEnd?eDate.value:(ec2.mode==='set'?eEnd.value:'');
+function drawCal(){
+  calT.textContent=MON[cM]+' '+cY;
+  calG.textContent='';
+  ['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'].forEach(n=>{const x=document.createElement('span');x.textContent=n;calG.appendChild(x)});
+  const lead=(new Date(cY,cM,1).getDay()+1)%7,len=new Date(cY,cM+1,0).getDate(),oth=cOther(),mn=cEnd?eDate.value:'';
+  const lo=cSel&&oth?(cSel<oth?cSel:oth):'',hi=cSel&&oth?(cSel<oth?oth:cSel):'';
+  for(let i=0;i<lead;i++)calG.appendChild(document.createElement('i'));
+  for(let d=1;d<=len;d++){const k=cKey(cY,cM,d),b=document.createElement('button');b.type='button';b.textContent=d;
+    if(k===cSel)b.classList.add('on');else if(lo&&k>=lo&&k<=hi)b.classList.add('in');
+    if(mn&&k<mn)b.disabled=true;
+    b.onclick=()=>{cSel=k;drawCal()};
+    calG.appendChild(b)}
+  while(calG.children.length<49)calG.appendChild(document.createElement('i'));
+  calS.textContent=cSel?calName(cSel):'اختر التاريخ';
+}
+function openCal(end){
+  cEnd=end;cSel=end?(ec2.mode==='set'?eEnd.value:''):eDate.value;
+  const b=cSel||eDate.value||ymd(new Date());cY=+b.slice(0,4);cM=+b.slice(5,7)-1;
+  calTitle.textContent=end?'تاريخ النهاية':'تاريخ البداية';
+  if(document.activeElement)document.activeElement.blur();
+  drawCal();calm.hidden=false;fitModals();
+}
+const closeCal=()=>{calm.hidden=true;fitModals()};
+const stepCal=n=>{const d=new Date(cY,cM+n,1);cY=d.getFullYear();cM=d.getMonth();drawCal()};
+document.getElementById('calP').onclick=()=>stepCal(-1);
+document.getElementById('calN').onclick=()=>stepCal(1);
+document.getElementById('calX').onclick=closeCal;
+document.getElementById('calOk').onclick=()=>{
+  const t=cEnd?eEnd:eDate;
+  if(cSel&&(cSel!==t.value||(cEnd&&ec2.mode!=='set'))){t.value=cSel;t.dispatchEvent(new Event('change',{bubbles:true}))}
+  closeCal();
+};
+calm.addEventListener('click',e=>{if(e.target===calm)closeCal()});
+[[eDate,false],[eEnd,true]].forEach(([inp,end])=>{
+  const box=inp.parentElement;box.setAttribute('role','button');box.tabIndex=0;
+  box.addEventListener('click',()=>openCal(end));
+  box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openCal(end)}});
+});
 const eCat=document.getElementById('eCat');
 function fillChips(){
   const box=document.getElementById('eCats');box.innerHTML='';
@@ -693,14 +759,14 @@ eCat.addEventListener('input',fillChips);
 function openEdit(it){
   adding=false;document.getElementById('eTitle').textContent='تعديل البند';
   eCat.value=it.cat||'';fillChips();
-  editing=it;eName.value=it.name;eDate.value=it.date;eDate.max=ymd(new Date());
+  editing=it;eName.value=it.name;eDate.value=it.date;
   eShowVal=it.show==='end'?'end':'start';ec2.mode=it.end?'set':'suggest';eEnd.value=it.end||ymd(new Date());
   eTime.value=it.time||'00:00';eEndTime.value=it.endTime||eTime.value;
   showEDate();ec2.render();showETimes();eWarn.value=it.warn!=null?it.warn:4;syncWarn();modal.hidden=false;fitModals();
 }
 function fitModals(){
   const v=window.visualViewport;
-  [modal,dmodal,imodal,amodal,cmodal].forEach(m=>{
+  [modal,dmodal,imodal,amodal,cmodal,calm].forEach(m=>{
     const st=m.style;
     if(m.hidden||!v){st.top=st.height=st.bottom=st.alignItems=st.paddingTop=st.paddingBottom='';m.firstElementChild.style.maxHeight=m.firstElementChild.style.overflow='';return}
     st.top=v.offsetTop+'px';st.height=v.height+'px';st.bottom='auto';
@@ -713,7 +779,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fitModals);vi
 function openAdd(n){
   adding=true;editing={name:n,date:ymd(new Date())};
   document.getElementById('eTitle').textContent='إضافة بند';
-  eName.value=n;eDate.value=ymd(new Date());eDate.max=ymd(new Date());
+  eName.value=n;eDate.value=ymd(new Date());
   eShowVal='start';eTime.value=nowHM();ec2.mode='suggest';eEnd.value=ymd(new Date());eEndTime.value=eTime.value;
   eCat.value=curCat||'';fillChips();
   showEDate();ec2.render();showETimes();eWarn.value=4;syncWarn();modal.hidden=false;fitModals();eName.focus();
