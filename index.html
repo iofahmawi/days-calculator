@@ -214,6 +214,7 @@ button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);backgro
     <p class="sn" id="sNote" hidden></p>
     <div class="sr"><span>البداية</span><span id="sStart"></span></div>
     <div class="sr" id="sEndRow"><span>النهاية</span><span id="sEnd"></span></div>
+    <div class="sr" id="sLeftRow"><span>المتبقي</span><span id="sLeft"></span></div>
     <div class="sr"><span>بنظام الأشهر</span><span id="sMon"></span></div>
     <div class="sr"><span>مضى من اليوم الأخير</span><span id="sDay"></span></div>
     <div class="sr" id="sCatRow"><span>التصنيف</span><span id="sCat"></span></div>
@@ -825,7 +826,10 @@ function openS(it){
   const tm=Math.min(1439,Math.max(0,Math.floor((x-wf)*1440+1e-6))),h=Math.floor(tm/60),m=tm%60;
   document.getElementById('sName').textContent=it.name;{const n=document.getElementById('sNote');n.hidden=!it.note;n.textContent=it.note||''}
   document.getElementById('sStart').textContent=fmtDate(it.date);
-  document.getElementById('sEndRow').hidden=!it.end;document.getElementById('sCatRow').hidden=!it.cat;document.getElementById('sCat').textContent=it.cat||'';
+  document.getElementById('sEndRow').hidden=!it.end;document.getElementById('sLeftRow').hidden=!it.end;
+  if(it.end){const ms=wall(it.end,it.endTime)-nowWall(),dd=Math.floor(ms/864e5),hh=Math.floor((ms%864e5)/36e5),mm=Math.floor((ms%36e5)/6e4);
+    document.getElementById('sLeft').textContent=ms<=0?'انتهى':dd&&hh?dd+' يوم و '+hh+' ساعة':dd?dd+' يوم':hh&&mm?hh+' ساعة و '+mm+' دقيقة':hh?hh+' ساعة':mm+' دقيقة'}
+  document.getElementById('sCatRow').hidden=!it.cat;document.getElementById('sCat').textContent=it.cat||'';
   document.getElementById('sEnd').textContent=it.end?fmtDate(it.end):'';
   document.getElementById('sMon').textContent=mTxt+' شهر';
   document.getElementById('sDay').textContent=h&&m?h+' ساعة و '+m+' دقيقة':h?h+' ساعة':m+' دقيقة';
