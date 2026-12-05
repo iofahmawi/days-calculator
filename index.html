@@ -144,9 +144,12 @@ button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);backgro
 .calg button.td{border-color:var(--accent)}
 .calg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 #calS{text-align:center;font-size:14.5px;min-height:22px;margin:12px 0}
-.sheetm .box{scrollbar-width:none}
+.sheetm{align-items:flex-end;padding:0}
+.sheetm .box{max-width:none;border-radius:18px 18px 0 0;border-bottom:0;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));animation:sheetUp .22s ease-out;scrollbar-width:none}
 .sheetm .box::-webkit-scrollbar{display:none}
-.sheetm .box h2{font-size:17px;overflow-wrap:anywhere;margin:0 0 9px}
+.sheetm .grab{display:flex;justify-content:center;margin:-10px -16px;padding:10px 0 14px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.sheetm .grab::before{content:"";width:38px;height:4px;border-radius:999px;background:var(--border)}
+.sheetm .box h2{font-size:17px;overflow-wrap:anywhere;margin:5px 0 9px}
 .sheetm .box h2:has(+p.sn:not([hidden])){margin-bottom:2px}
 .sheetm .box p.sn{text-align:center;color:var(--muted);font-size:16px;font-weight:400;line-height:1.5;white-space:pre-wrap;margin:0 0 12px;overflow-wrap:anywhere}
 .sheetm .sr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 14px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:16px;font-weight:500}
@@ -154,6 +157,7 @@ button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);backgro
 .sheetm .sr>span{line-height:26px;height:26px;white-space:nowrap}
 .sheetm .sr>span:last-child{direction:rtl;text-align:end}
 .sheetm #sStart,.sheetm #sEnd{direction:ltr}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 </style>
 </head>
 <body>
@@ -206,6 +210,7 @@ button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);backgro
 </div>
 <div class="modal sheetm" id="smodal" hidden>
   <div class="box">
+    <div class="grab" role="button" tabindex="0" aria-label="إغلاق"></div>
     <h2 id="sName"></h2>
     <p class="sn" id="sNote" hidden></p>
     <div class="sr" id="sStartRow"><span>البداية</span><span id="sStart"></span></div>
@@ -841,6 +846,20 @@ function openS(it){
 }
 function closeS(){smodal.hidden=true}
 smodal.addEventListener('click',e=>{if(e.target===smodal)closeS()});
+(function(m,close){
+  const bx=m.firstElementChild,g=bx.querySelector('.grab');
+  let id=null,y0=0,t0=0,dy=0,moved=false,busy=false;
+  const reset=()=>{bx.style.transition=bx.style.transform=''};
+  const slide=()=>{if(busy)return;busy=true;bx.style.transition='transform .18s ease-in';bx.style.transform='translateY(100%)';setTimeout(()=>{close();reset();busy=false},180)};
+  g.addEventListener('pointerdown',e=>{if(busy||(e.pointerType==='mouse'&&e.button!==0))return;id=e.pointerId;y0=e.clientY;t0=e.timeStamp;dy=0;moved=false;g.setPointerCapture(id);bx.style.transition='none'});
+  g.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;dy=Math.max(0,e.clientY-y0);if(Math.abs(e.clientY-y0)>6)moved=true;bx.style.transform='translateY('+dy+'px)'});
+  const end=e=>{if(e.pointerId!==id)return;id=null;if(!moved){reset();return}
+    const fast=dy>30&&dy/(e.timeStamp-t0)>0.5;
+    if(e.type==='pointerup'&&(dy>Math.min(100,bx.offsetHeight/3)||fast))slide();else{bx.style.transition='transform .18s ease-out';bx.style.transform=''}};
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  g.addEventListener('click',()=>{if(moved){moved=false;return}slide()});
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();moved=false;slide()}});
+})(smodal,closeS);
 modal.addEventListener('click',e=>{if(e.target===modal)closeEdit()});
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
