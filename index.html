@@ -829,7 +829,8 @@ function setTog(rowId,valId,short,full){
 function openS(it){
   const x=exactDays(it),wf=Math.floor(x+1e-9);
   const mo=x/30,mw=Math.floor(mo+1e-9),mf=mo-mw,md=mf*30+1e-9;
-  const mTxt=String(+(mw+((md>=9&&mf<.375)?.3:(md>=18&&md<21)?.6:Math.min(.75,Math.max(0,Math.round((mo-mw)*4))/4))).toFixed(2));
+  const dm=Math.floor(md),fr=dm<6?0:dm<9?.25:dm<13?.3:dm<18?.5:dm<22?.6:.75;
+  const mTxt=String(+(mw+fr).toFixed(2));
   const tm=Math.min(1439,Math.max(0,Math.floor((x-wf)*1440+1e-6))),h=Math.floor(tm/60),m=tm%60;
   document.getElementById('sName').textContent=it.name;{const n=document.getElementById('sNote');n.hidden=!it.note;n.textContent=it.note||''}
   const t12=v=>{let [h,m]=(v||'00:00').split(':').map(Number);const ap=h>=12?'م':'ص';h=h%12||12;return '\u2067'+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+' '+ap+'\u2069'};
@@ -839,7 +840,7 @@ function openS(it){
     setTog('sLeftRow','sLeft',ms<=0?'انتهى':dd?dd+' يوم':hh?hh+' ساعة':mm+' دقيقة',ms<=0?'انتهى':dd&&hh?dd+' يوم و '+hh+' ساعة':dd?dd+' يوم':hh&&mm?hh+' ساعة و '+mm+' دقيقة':hh?hh+' ساعة':mm+' دقيقة')}
   document.getElementById('sCatRow').hidden=!it.cat;document.getElementById('sCat').textContent=it.cat||'';
   if(it.end)setTog('sEndRow','sEnd',fmtDate(it.end),t12(it.endTime||it.time));
-  document.getElementById('sMonRow').hidden=wf<8||+mTxt===0;document.getElementById('sMon').textContent=mTxt+' شهر';
+  document.getElementById('sMonRow').hidden=+mTxt===0;document.getElementById('sMon').textContent=mTxt+' شهر';
   setTog('sDayRow','sDay',h?h+' ساعة':m+' دقيقة',h&&m?h+' ساعة و '+m+' دقيقة':h?h+' ساعة':m+' دقيقة');
   smodal.hidden=false;smodal.firstElementChild.scrollTop=0;
 }
