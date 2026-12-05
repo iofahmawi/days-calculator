@@ -216,7 +216,7 @@ button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);backgro
     <div class="sr" id="sEndRow"><span>النهاية</span><span id="sEnd"></span></div>
     <div class="sr" id="sLeftRow"><span>المتبقي</span><span id="sLeft"></span></div>
     <div class="sr"><span>بنظام الأشهر</span><span id="sMon"></span></div>
-    <div class="sr"><span>مضى من اليوم الأخير</span><span id="sDay"></span></div>
+    <div class="sr" id="sDayRow"><span>مضى من اليوم الأخير</span><span id="sDay"></span></div>
     <div class="sr" id="sCatRow"><span>التصنيف</span><span id="sCat"></span></div>
   </div>
 </div>
@@ -819,6 +819,12 @@ document.getElementById('eSave').onclick=()=>{
 };
 document.getElementById('eCancel').onclick=closeEdit;
 const smodal=document.getElementById('smodal');
+function setTog(rowId,valId,short,full){
+  const r=document.getElementById(rowId),v=document.getElementById(valId);
+  v.textContent=short;
+  r.onclick=short===full?null:()=>{v.textContent=v.textContent===short?full:short};
+  r.style.cursor=short===full?'':'pointer';
+}
 function openS(it){
   const x=exactDays(it),wf=Math.floor(x+1e-9);
   const mo=x/30,mw=Math.floor(mo+1e-9),mf=mo-mw,md=mf*30+1e-9;
@@ -828,11 +834,11 @@ function openS(it){
   document.getElementById('sStart').textContent=fmtDate(it.date);
   document.getElementById('sEndRow').hidden=!it.end;document.getElementById('sLeftRow').hidden=!it.end;
   if(it.end){const ms=wall(it.end,it.endTime)-nowWall(),dd=Math.floor(ms/864e5),hh=Math.floor((ms%864e5)/36e5),mm=Math.floor((ms%36e5)/6e4);
-    document.getElementById('sLeft').textContent=ms<=0?'انتهى':dd&&hh?dd+' يوم و '+hh+' ساعة':dd?dd+' يوم':hh&&mm?hh+' ساعة و '+mm+' دقيقة':hh?hh+' ساعة':mm+' دقيقة'}
+    setTog('sLeftRow','sLeft',ms<=0?'انتهى':dd?dd+' يوم':hh?hh+' ساعة':mm+' دقيقة',ms<=0?'انتهى':dd&&hh?dd+' يوم و '+hh+' ساعة':dd?dd+' يوم':hh&&mm?hh+' ساعة و '+mm+' دقيقة':hh?hh+' ساعة':mm+' دقيقة')}
   document.getElementById('sCatRow').hidden=!it.cat;document.getElementById('sCat').textContent=it.cat||'';
   document.getElementById('sEnd').textContent=it.end?fmtDate(it.end):'';
   document.getElementById('sMon').textContent=mTxt+' شهر';
-  document.getElementById('sDay').textContent=h&&m?h+' ساعة و '+m+' دقيقة':h?h+' ساعة':m+' دقيقة';
+  setTog('sDayRow','sDay',h?h+' ساعة':m+' دقيقة',h&&m?h+' ساعة و '+m+' دقيقة':h?h+' ساعة':m+' دقيقة');
   smodal.hidden=false;smodal.firstElementChild.scrollTop=0;
 }
 function closeS(){smodal.hidden=true}
