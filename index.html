@@ -839,7 +839,7 @@ function openS(it){
     setTog('sLeftRow','sLeft',ms<=0?'انتهى':dd?dd+' يوم':hh?hh+' ساعة':mm+' دقيقة',ms<=0?'انتهى':dd&&hh?dd+' يوم و '+hh+' ساعة':dd?dd+' يوم':hh&&mm?hh+' ساعة و '+mm+' دقيقة':hh?hh+' ساعة':mm+' دقيقة')}
   document.getElementById('sCatRow').hidden=!it.cat;document.getElementById('sCat').textContent=it.cat||'';
   if(it.end)setTog('sEndRow','sEnd',fmtDate(it.end),t12(it.endTime||it.time));
-  document.getElementById('sMonRow').hidden=+mTxt===0;document.getElementById('sMon').textContent=mTxt+' شهر';
+  document.getElementById('sMonRow').hidden=wf<8||+mTxt===0;document.getElementById('sMon').textContent=mTxt+' شهر';
   setTog('sDayRow','sDay',h?h+' ساعة':m+' دقيقة',h&&m?h+' ساعة و '+m+' دقيقة':h?h+' ساعة':m+' دقيقة');
   smodal.hidden=false;smodal.firstElementChild.scrollTop=0;
 }
