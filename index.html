@@ -154,6 +154,7 @@ button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);backgro
 .sheetm .box p.sn{text-align:center;color:var(--muted);font-size:16px;font-weight:400;line-height:1.5;white-space:pre-wrap;margin:0 0 12px;overflow-wrap:anywhere}
 .sheetm .sr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 14px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:16px;font-weight:500}
 .sheetm .sr[hidden]{display:none}
+.sheetm .sr>span{line-height:26px;height:26px;white-space:nowrap}
 .sheetm .sr>span:last-child{direction:rtl;text-align:end}
 .sheetm #sStart,.sheetm #sEnd{direction:ltr}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
@@ -212,7 +213,7 @@ button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);backgro
     <div class="grab" role="button" tabindex="0" aria-label="إغلاق"></div>
     <h2 id="sName"></h2>
     <p class="sn" id="sNote" hidden></p>
-    <div class="sr"><span>البداية</span><span id="sStart"></span></div>
+    <div class="sr" id="sStartRow"><span>البداية</span><span id="sStart"></span></div>
     <div class="sr" id="sEndRow"><span>النهاية</span><span id="sEnd"></span></div>
     <div class="sr" id="sLeftRow"><span>المتبقي</span><span id="sLeft"></span></div>
     <div class="sr"><span>بنظام الأشهر</span><span id="sMon"></span></div>
@@ -831,12 +832,13 @@ function openS(it){
   const mTxt=String(+(mw+((md>=9&&mf<.375)?.3:(md>=18&&md<21)?.6:Math.min(.75,Math.max(0,Math.round((mo-mw)*4))/4))).toFixed(2));
   const tm=Math.min(1439,Math.max(0,Math.floor((x-wf)*1440+1e-6))),h=Math.floor(tm/60),m=tm%60;
   document.getElementById('sName').textContent=it.name;{const n=document.getElementById('sNote');n.hidden=!it.note;n.textContent=it.note||''}
-  document.getElementById('sStart').textContent=fmtDate(it.date);
+  const t12=v=>{let [h,m]=(v||'00:00').split(':').map(Number);const ap=h>=12?'م':'ص';h=h%12||12;return '\u2067'+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+' '+ap+'\u2069'};
+  setTog('sStartRow','sStart',fmtDate(it.date),t12(it.time));
   document.getElementById('sEndRow').hidden=!it.end;document.getElementById('sLeftRow').hidden=!it.end;
   if(it.end){const ms=wall(it.end,it.endTime)-nowWall(),dd=Math.floor(ms/864e5),hh=Math.floor((ms%864e5)/36e5),mm=Math.floor((ms%36e5)/6e4);
     setTog('sLeftRow','sLeft',ms<=0?'انتهى':dd?dd+' يوم':hh?hh+' ساعة':mm+' دقيقة',ms<=0?'انتهى':dd&&hh?dd+' يوم و '+hh+' ساعة':dd?dd+' يوم':hh&&mm?hh+' ساعة و '+mm+' دقيقة':hh?hh+' ساعة':mm+' دقيقة')}
   document.getElementById('sCatRow').hidden=!it.cat;document.getElementById('sCat').textContent=it.cat||'';
-  document.getElementById('sEnd').textContent=it.end?fmtDate(it.end):'';
+  if(it.end)setTog('sEndRow','sEnd',fmtDate(it.end),t12(it.endTime||it.time));
   document.getElementById('sMon').textContent=mTxt+' شهر';
   setTog('sDayRow','sDay',h?h+' ساعة':m+' دقيقة',h&&m?h+' ساعة و '+m+' دقيقة':h?h+' ساعة':m+' دقيقة');
   smodal.hidden=false;smodal.firstElementChild.scrollTop=0;
