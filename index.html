@@ -216,7 +216,7 @@ button.cancel{font:inherit;font-weight:600;height:46px;color:var(--text);backgro
     <div class="sr" id="sStartRow"><span>البداية</span><span id="sStart"></span></div>
     <div class="sr" id="sEndRow"><span>النهاية</span><span id="sEnd"></span></div>
     <div class="sr" id="sLeftRow"><span>المتبقي</span><span id="sLeft"></span></div>
-    <div class="sr"><span>بنظام الأشهر</span><span id="sMon"></span></div>
+    <div class="sr" id="sMonRow"><span>بنظام الأشهر</span><span id="sMon"></span></div>
     <div class="sr" id="sDayRow"><span>مضى من اليوم الأخير</span><span id="sDay"></span></div>
     <div class="sr" id="sCatRow"><span>التصنيف</span><span id="sCat"></span></div>
   </div>
@@ -839,7 +839,7 @@ function openS(it){
     setTog('sLeftRow','sLeft',ms<=0?'انتهى':dd?dd+' يوم':hh?hh+' ساعة':mm+' دقيقة',ms<=0?'انتهى':dd&&hh?dd+' يوم و '+hh+' ساعة':dd?dd+' يوم':hh&&mm?hh+' ساعة و '+mm+' دقيقة':hh?hh+' ساعة':mm+' دقيقة')}
   document.getElementById('sCatRow').hidden=!it.cat;document.getElementById('sCat').textContent=it.cat||'';
   if(it.end)setTog('sEndRow','sEnd',fmtDate(it.end),t12(it.endTime||it.time));
-  document.getElementById('sMon').textContent=mTxt+' شهر';
+  document.getElementById('sMonRow').hidden=+mTxt===0;document.getElementById('sMon').textContent=mTxt+' شهر';
   setTog('sDayRow','sDay',h?h+' ساعة':m+' دقيقة',h&&m?h+' ساعة و '+m+' دقيقة':h?h+' ساعة':m+' دقيقة');
   smodal.hidden=false;smodal.firstElementChild.scrollTop=0;
 }
